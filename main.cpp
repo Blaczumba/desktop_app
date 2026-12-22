@@ -23,7 +23,7 @@ int main() {
 		std::shared_ptr<vlkn::PresentationPlugin> presentationPlugin;
 		std::tie(graphicsPlugin, presentationPlugin) = vlkn::GraphicsPlugin::create(window); // To make sure that graphics plugin is destroyed first.
 		presentation::NativeSwapchainPresentation presentation(system, *presentationPlugin);
-		engine::InputManager inputManager(presentation);
+		engine::InputManager inputManager;
 		inputManager.setMouseKeyboardManager(window.createMouseKeyboardManager());
 		engine::FrameComposerDefault frameComposer(presentation.getPresentationGraphicsCommunicationLayer(), inputManager);
 		platform::EventsManagerGlfw eventsManager(static_cast<GLFWwindow*>(window.getNativeHandler()));
