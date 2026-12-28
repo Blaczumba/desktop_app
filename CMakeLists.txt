@@ -1,68 +1,32 @@
-﻿cmake_minimum_required(VERSION 3.14)
-include(FetchContent)
+﻿cmake_minimum_required(VERSION 3.22)
 
-set(CMAKE_PROJECT_NAME DesktopApp)
-
-project(${CMAKE_PROJECT_NAME})
+project(DesktopApp)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
-find_program(CLANG_TIDY_EXE NAMES "clang-tidy")
-
-# if(CLANG_TIDY_EXE)
-#     message(STATUS "Found clang-tidy: ${CLANG_TIDY_EXE}")
-#     set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_EXE}")
-# endif()
-
-find_package(Vulkan REQUIRED)
-
-if(NOT Vulkan_FOUND)
-    message(FATAL_ERROR "Vulkan not found!")
-endif()
-
-# find_package(Boost REQUIRED COMPONENTS ${BOOST_COMPONENTS})
-# 
-# if(NOT Boost_FOUND)
-#     message(WARNING "Boost not found!")
-# else()
-#     add_definitions(-DBOOST_ENABLED)
-# 
-#     set(Boost_USE_STATIC_LIBS ON)
-#     set(Boost_USE_MULTITHREADED ON)
-#     set(Boost_USE_STATIC_RUNTIME OFF)
-# 
-#     set(BOOST_COMPONENTS filesystem system)
-# endif()
-
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Choose the type of build (Debug or Release)" FORCE)
 endif()
 
-if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    message(STATUS "Building in Release mode.")
-else()
-    message(STATUS "Building in Debug mode.")
-    add_definitions(-DVALIDATION_LAYERS_ENABLED)
-endif()
-
-if(WIN32)
-    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /W3")
-    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}")
-elseif(UNIX)
-    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -Wall -Wextra -pedantic -O0")
-    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -DNDEBUG")
-endif()
-
-add_compile_definitions(TEXTURES_PATH="${PROJECT_SOURCE_DIR}/assets/textures/")
-add_compile_definitions(MODELS_PATH="${PROJECT_SOURCE_DIR}/assets/models/")
+# Used by the engine modules, so they have to be defined before the engine is added.
+add_compile_definitions(
+    TEXTURES_PATH="${PROJECT_SOURCE_DIR}/assets/textures/"
+    MODELS_PATH="${PROJECT_SOURCE_DIR}/assets/models/"
+)
 
 add_subdirectory(bejzak_engine)
 
-add_executable(${CMAKE_PROJECT_NAME} main.cpp)
-target_link_libraries(${CMAKE_PROJECT_NAME} PUBLIC BejzakEngine)
+if(MSVC)
+    add_compile_options($<$<CONFIG:Debug>:/W3>)
+else()
+    add_compile_options("$<$<CONFIG:Debug>:-Wall;-Wextra;-pedantic>")
+endif()
+
+add_executable(${PROJECT_NAME} main.cpp)
+target_link_libraries(${PROJECT_NAME} PRIVATE BejzakEngine)
 
 if(WIN32)
     set(SHADER_COMPILE_SCRIPT
@@ -79,6 +43,4 @@ add_custom_target(
     COMMAND ${SHADER_COMPILE_SCRIPT}
     COMMENT "Compiling shaders...")
 
-add_dependencies(${CMAKE_PROJECT_NAME} CompileShaders)
-
-add_compile_definitions(SHADERS_PATH="${PROJECT_SOURCE_DIR}/bejzak_engine/shaders/")
+add_dependencies(${PROJECT_NAME} CompileShaders)

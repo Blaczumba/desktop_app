@@ -1,5 +1,8 @@
+#include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <print>
+#include <tuple>
 
 #include "bejzak_engine/common/util/engine_exception.h"
 #include "bejzak_engine/graphics/vulkan/wrapper/util/check.h"
@@ -19,19 +22,19 @@ int main() {
 		auto window = platform::WindowGlfw::create("Bejzak2", 1920, 1080, false).value();
 		platform::StandardFileLoader fileLoader;
 		platform::System system(fileLoader);
-		std::unique_ptr<vlkn::GraphicsPlugin> graphicsPlugin;
-		std::shared_ptr<vlkn::PresentationPlugin> presentationPlugin;
-		std::tie(graphicsPlugin, presentationPlugin) = vlkn::GraphicsPlugin::create(window); // To make sure that graphics plugin is destroyed first.
+		std::unique_ptr<graphics::vulkan::GraphicsPlugin> graphicsPlugin;
+		std::shared_ptr<graphics::vulkan::PresentationPlugin> presentationPlugin;
+		std::tie(graphicsPlugin, presentationPlugin) = graphics::vulkan::GraphicsPlugin::create(window); // To make sure that graphics plugin is destroyed first.
 		presentation::NativeSwapchainPresentation presentation(system, *presentationPlugin);
 		engine::InputManager inputManager;
 		inputManager.setMouseKeyboardManager(window.createMouseKeyboardManager());
 		engine::FrameComposerDefault frameComposer(presentation.getPresentationGraphicsCommunicationLayer(), inputManager);
-		platform::EventsManagerGlfw eventsManager(static_cast<GLFWwindow*>(window.getNativeHandler()));
+		platform::EventsManagerGlfw eventsManager(window);
 		engine::Simulation simulation(window, eventsManager, graphicsPlugin->createGraphicsContext(system,
 			presentation.getPresentationGraphicsCommunicationLayer()), presentation, frameComposer, inputManager);
 		simulation.run();
 	}
-	catch (const VkException& vkException) {
+	catch (const graphics::vulkan::VkException& vkException) {
 		std::println("Vulkan exception occured with message: {} and VkResult code: {}", vkException.what(), static_cast<std::int32_t>(vkException.getResult()));
 	}
 	catch (const EngineException& engineException) {

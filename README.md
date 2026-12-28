@@ -3,8 +3,8 @@
 * Vulkan SDK installed in the OS
     1) Windows - https://www.lunarg.com/vulkan-sdk/
     2) Raspberry PI 4/5 (Video with installation) - https://www.youtube.com/watch?v=TLzFPIoHhS8&t=78s&ab_channel=NovaspiritTech
-* CMake 3.19 (at least) installed in the OS
-* Development libraries are located in the `external` folder - these are downloaded with repository
+* CMake 3.22 (at least) installed in the OS
+* Internet connection during the first CMake configuration - development libraries are downloaded into the build directory (the list is in `cmake/Dependencies.cmake` of the engine)
 
 ### Downloading all the necessary repositories
 * git clone https://github.com/Blaczumba/desktop_app.git
