@@ -4,11 +4,11 @@
 #include <print>
 
 #include "bejzak_engine/common/util/engine_exception.h"
-#include "bejzak_engine/graphics/graphics_context.h"
+#include "bejzak_engine/graphics/rendering_context.h"
 #include "bejzak_engine/graphics/vulkan/wrapper/util/check.h"
 #include "bejzak_engine/platform/file_loader/standard_file_loader.h"
 #include "bejzak_engine/graphics/vulkan/graphics_context/presentation_plugin.h"
-#include "bejzak_engine/graphics/vulkan/graphics_context/graphics_plugin.h"
+#include "bejzak_engine/graphics/vulkan/graphics_context/graphics_context.h"
 #include "bejzak_engine/presentation/native_swapchain_presentation.h"
 #include "bejzak_engine/platform/window/window_glfw.h"
 #include "bejzak_engine/engine/simulation.h"
@@ -23,16 +23,16 @@ int main() {
 		platform::StandardFileLoader fileLoader;
 		platform::System system(fileLoader);
 		// The order of the declarations matters: each object may refer to the ones declared before it.
-		graphics::vulkan::GraphicsPlugin graphicsPlugin(window);
-		graphics::vulkan::PresentationPlugin presentationPlugin = graphicsPlugin.createPresentationPlugin(window);
+		graphics::vulkan::GraphicsContext graphicsContext(window);
+		graphics::vulkan::PresentationPlugin presentationPlugin = graphicsContext.createPresentationPlugin(window);
 		presentation::NativeSwapchainPresentation presentation(system, presentationPlugin);
 		engine::InputManager inputManager;
 		inputManager.setMouseKeyboardManager(window.createMouseKeyboardManager());
 		engine::FrameComposerDefault frameComposer(presentation.getPresentationGraphicsCommunicationLayer(), inputManager);
 		platform::EventsManagerGlfw eventsManager(window);
-		std::unique_ptr<graphics::GraphicsContext> graphicsContext = graphicsPlugin.createGraphicsContext(system,
+		std::unique_ptr<graphics::RenderingContext> renderingContext = graphicsContext.createRenderingContext(system,
 			presentation.getPresentationGraphicsCommunicationLayer(), presentationPlugin);
-		engine::Simulation simulation(window, eventsManager, *graphicsContext, presentation, frameComposer, inputManager);
+		engine::Simulation simulation(window, eventsManager, *renderingContext, presentation, frameComposer, inputManager);
 		simulation.run();
 	}
 	catch (const graphics::vulkan::VkException& vkException) {
